@@ -3,7 +3,7 @@ Task orchestrator using LangGraph to coordinate multiple agents
 """
 from typing import Dict, Any, Optional
 from langgraph.graph import StateGraph, END
-from langgraph.checkpoint.postgres import PostgresSaver
+# from langgraph.checkpoint.postgres import PostgresSaver  # Not available in current version
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.agents.base import AgentState, BaseAgent
@@ -99,9 +99,11 @@ class TaskOrchestrator:
             }
         )
 
-        # Compile the graph with PostgreSQL checkpointer for persistence
-        checkpointer = PostgresSaver.from_conn_string(settings.DATABASE_URL_SYNC)
-        compiled_graph = workflow.compile(checkpointer=checkpointer)
+        # Compile the graph
+        # TODO: Add PostgreSQL checkpointer when langgraph.checkpoint.postgres is available
+        # checkpointer = PostgresSaver.from_conn_string(settings.DATABASE_URL_SYNC)
+        # compiled_graph = workflow.compile(checkpointer=checkpointer)
+        compiled_graph = workflow.compile()
 
         return compiled_graph
 

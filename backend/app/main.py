@@ -9,7 +9,7 @@ import time
 
 from app.core.config import settings
 from app.core.database import init_db, close_db
-from app.api import tasks, health, patterns, snapshots, auth
+from app.api import tasks, health, patterns, snapshots, auth, chat, workflows
 
 # Create FastAPI app
 app = FastAPI(
@@ -44,6 +44,8 @@ app.include_router(tasks.router, prefix=settings.API_V1_PREFIX, tags=["Tasks"])
 app.include_router(health.router, prefix=settings.API_V1_PREFIX, tags=["Health"])
 app.include_router(patterns.router, prefix=settings.API_V1_PREFIX, tags=["Patterns"])
 app.include_router(snapshots.router, prefix=settings.API_V1_PREFIX, tags=["Snapshots"])
+app.include_router(chat.router, prefix=settings.API_V1_PREFIX, tags=["Chat"])
+app.include_router(workflows.router, prefix=settings.API_V1_PREFIX, tags=["Workflows"])
 
 # Prometheus metrics endpoint
 metrics_app = make_asgi_app()
@@ -104,3 +106,4 @@ if __name__ == "__main__":
         port=settings.APP_PORT,
         reload=settings.DEBUG
     )
+

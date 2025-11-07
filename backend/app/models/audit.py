@@ -1,7 +1,7 @@
 """
 Audit log model for compliance and tracking
 """
-from sqlalchemy import Column, String, Text, JSON, ForeignKey, Index
+from sqlalchemy import Column, String, Text, JSON, ForeignKey, Index, Integer
 from sqlalchemy.dialects.postgresql import UUID
 from sqlalchemy.orm import relationship
 import uuid
@@ -48,7 +48,7 @@ class AuditLog(Base, TimestampMixin):
     session_id = Column(String(255), nullable=True)
 
     # Additional metadata
-    metadata = Column(JSON, nullable=True)  # Any additional context
+    extra_data = Column(JSON, nullable=True)  # Any additional context (renamed from metadata to avoid SQLAlchemy conflict)
     tags = Column(JSON, nullable=True)  # Tags for categorization
 
     # Indexes for fast querying
@@ -78,7 +78,7 @@ class AuditLog(Base, TimestampMixin):
             "error_message": self.error_message,
             "duration_ms": self.duration_ms,
             "ip_address": self.ip_address,
-            "metadata": self.metadata,
+            "extra_data": self.extra_data,
             "tags": self.tags,
             "created_at": self.created_at.isoformat() if self.created_at else None,
         }

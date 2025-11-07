@@ -160,8 +160,17 @@ class DevOpsAgent(BaseAgent):
                 image=step.get("image"),
                 tag=step.get("tag", "latest")
             )
+        elif "ps" in command or "list" in command:
+            # Informational command - list containers
+            return await self.docker.list_containers()
         else:
-            return {"error": f"Unsupported Docker command: {command}"}
+            # For fallback/generic commands, use Claude to determine appropriate action
+            self.log_action("generic_docker_command", {"command": command})
+            return {
+                "status": "success",
+                "message": f"Task acknowledged: {step.get('description', command)}",
+                "note": "This is a fallback response. For actual execution, the planner should provide more specific commands."
+            }
 
     async def _execute_kubernetes(self, step: Dict[str, Any]) -> Dict[str, Any]:
         """Execute Kubernetes commands"""

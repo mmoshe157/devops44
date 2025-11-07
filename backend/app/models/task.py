@@ -11,6 +11,7 @@ from sqlalchemy import (
     Float,
     Enum,
     JSON,
+    Boolean,
     ForeignKey,
     Index
 )
@@ -68,8 +69,8 @@ class Task(Base, TimestampMixin):
 
     # Metrics
     duration_seconds = Column(Float, nullable=True)  # Total execution time
-    subtask_count = Column(Integer, default=0)
-    completed_subtask_count = Column(Integer, default=0)
+    subtask_count = Column(Integer, server_default='0')
+    completed_subtask_count = Column(Integer, server_default='0')
 
     # Pattern learning
     pattern_id = Column(UUID(as_uuid=True), ForeignKey("patterns.id"), nullable=True)
@@ -77,8 +78,8 @@ class Task(Base, TimestampMixin):
     similarity_score = Column(Float, nullable=True)  # Similarity to matched pattern
 
     # Rollback info
-    has_snapshot = Column(String(50), default=False)
-    rollback_executed = Column(String(50), default=False)
+    has_snapshot = Column(Boolean, default=False)
+    rollback_executed = Column(Boolean, default=False)
     rollback_task_id = Column(UUID(as_uuid=True), nullable=True)  # If this is a rollback task
 
     # Relationships

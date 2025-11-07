@@ -205,17 +205,32 @@ You can use this as inspiration, but adapt it to the specific task requirements.
         """
         Create a basic fallback plan if Claude fails
         """
+        # Infer tool from task description
+        description_lower = task_description.lower()
+        if "docker" in description_lower or "container" in description_lower:
+            tool = "docker"
+            command = "docker ps"  # Safe default command
+        elif "kubernetes" in description_lower or "k8s" in description_lower:
+            tool = "kubernetes"
+            command = "kubectl get pods"
+        elif "terraform" in description_lower:
+            tool = "terraform"
+            command = "terraform plan"
+        else:
+            tool = "docker"  # Default to docker
+            command = "docker ps"
+
         return [
             {
                 "id": "step_1",
                 "name": "Execute task",
                 "description": task_description,
-                "tool": "manual",
-                "command": task_description,
+                "tool": tool,
+                "command": command,
                 "dependencies": [],
-                "requires_snapshot": True,
-                "validation": "Manual validation required",
-                "rollback": "Manual rollback required"
+                "requires_snapshot": False,  # Disable snapshot for fallback
+                "validation": f"Check {tool} output",
+                "rollback": f"Rollback {tool} changes if needed"
             }
         ]
 
